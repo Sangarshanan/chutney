@@ -1,7 +1,7 @@
-<h1 align="center">Chladni aka Chutney</h1>
+<h1 align="center">Chutney</h1>
 
 <p align="center">
-  <em>Chladni also known as Chutney, is a Python based visual generated named after Ernst Chladni. It helps live code visuals that react to audio and gestures.</em>
+  <em>Chutney also known as Chladni, is a Python based interactive visual livecoding tool named after Ernst Chladni. It helps live code visuals that react to audio and gestures.</em>
 </p>
 
 ---
