@@ -25,6 +25,10 @@ class Signal:
         """Rescale a signal assumed to be in [0, 1] into [lo, hi]."""
         return _BinOp(_BinOp(self, hi - lo, operator.mul), lo, operator.add)
 
+    def sweep(self, seconds=60.0, start=0.0):
+        """Travel 0 -> 1 -> 0, moving only as fast as this signal is high."""
+        return Drift(self, seconds, start)
+
     def __add__(self, other):
         return _BinOp(self, other, operator.add)
 
@@ -163,6 +167,28 @@ class Smooth(Node, Signal):
 
     def value(self):
         return self._value
+
+
+class Drift(Node, Signal):
+    """Travels steadily 0 -> 1 -> 0 at a speed set by source.
+
+    At source = 1 one round trip takes `seconds`; at source = 0 it holds still.
+    `start` is the initial position in 0..1. Good for slow changes across a
+    parameter's whole range, e.g. shader.fold = Drift(audio.level, 90).map(1.4, 2.0).
+    """
+
+    def __init__(self, source, seconds=60.0, start=0.0):
+        super().__init__()
+        self.source = source if isinstance(source, Signal) else _Const(source)
+        self.seconds = seconds
+        self._phase = math.acos(1.0 - 2.0 * min(max(start, 0.0), 1.0)) / math.tau
+
+    def update(self, dt):
+        self._phase += dt * self.source.value() / max(self.seconds, 1e-6)
+        self._phase %= 1.0
+
+    def value(self):
+        return 0.5 - 0.5 * math.cos(math.tau * self._phase)
 
 
 class Impulse(Node, Signal):
